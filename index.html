@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HEN Map</title>
+
+  <style>
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    #map {
+      width: 100%;
+      height: 100vh;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="map"></div>
+
+  <!-- Load mapdata first, then the North America map engine -->
+  <script src="./mapdata.js"></script>
+  <script src="./usmap.js"></script>
+
+  <script>
+    // Sends messages back to the Wix page hosting this HTML iframe
+    function sendToWix(payload) {
+      try {
+        window.parent.postMessage(payload, "*");
+      } catch (e) {
+        // Fail silently
+      }
+    }
+
+    // Triggered when a region/state/province is clicked
+    window.simplemaps_usmap_state_click = function (id) {
+      try {
+        console.log("Location clicked in HTML embed:", id);
+
+        var st =
+          (window.simplemaps_usmap_mapdata &&
+           window.simplemaps_usmap_mapdata.state_specific &&
+           window.simplemaps_usmap_mapdata.state_specific[id]) || {};
+
+        sendToWix({
+          type: "henStateClicked",
+          id: id,
+          name: st.name || id,
+          color: st.color || "",
+          description: st.description || ""
+        });
+
+      } catch (e) {
+        sendToWix({
+          type: "henStateClicked",
+          id: id
+        });
+      }
+    };
+
+    // Optional load verification
+    window.addEventListener("load", function () {
+      try {
+        if (!window.simplemaps_usmap_mapdata) {
+          console.warn("simplemaps_usmap_mapdata not found. mapdata.js may not be loading.");
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
